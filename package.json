@@ -19,7 +19,8 @@
     "metal-fx": "^2.0.11",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "three": "^0.188.0"
+    "three": "^0.188.0",
+    "write-excel-file": "^4.1.23"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^5.0.0",
