@@ -41,7 +41,7 @@ Vercel builds it on every push. `vercel.json` tells it to run `npm run build` an
 | Quote | `src/sections/Quote.jsx` | Chosen pieces land on a plate. The form writes a WhatsApp or email message |
 | Footer | `src/sections/Footer.jsx` | The name in liquid metal |
 
-Clicking any piece opens it full screen (`src/ui/Detail.jsx`).
+Clicking any piece opens it full screen (`src/ui/Detail.jsx`). Long sections show a skip button that fills up as you move through them (`src/ui/Skip.jsx`). To make a section shorter or longer, change its `height` in `src/styles.css`.
 
 ## How it works
 

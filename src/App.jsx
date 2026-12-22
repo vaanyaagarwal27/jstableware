@@ -5,6 +5,7 @@ import { gsap, ScrollTrigger, Shop, calm } from './lib.js';
 import { Stage, scroll } from './three/stage.js';
 import Cursor from './ui/Cursor.jsx';
 import Nav from './ui/Nav.jsx';
+import Skip from './ui/Skip.jsx';
 import Detail from './ui/Detail.jsx';
 import Hero from './sections/Hero.jsx';
 import Finishes from './sections/Finishes.jsx';
@@ -19,7 +20,7 @@ import Quote from './sections/Quote.jsx';
 import Footer from './sections/Footer.jsx';
 
 export default function App() {
-  const canvas = useRef(null), lenis = useRef(null), opener = useRef(null);
+  const canvas = useRef(null), lenis = useRef(null), wipe = useRef(null), busy = useRef(false), opener = useRef(null);
   const [tray, setTray] = useState(() => { try { return JSON.parse(localStorage.getItem('tray')) || []; } catch { return []; } });
   const [view, setView] = useState(null);
 
@@ -45,12 +46,30 @@ export default function App() {
   useEffect(() => { if (view) lenis.current?.stop(); else lenis.current?.start(); document.documentElement.classList.toggle('locked', !!view); }, [!!view]);
 
   const scrollTo = useCallback((to) => (lenis.current ? lenis.current.scrollTo(to, { duration: 1.6 }) : typeof to === 'number' ? scrollTo_(to) : document.querySelector(to)?.scrollIntoView()), []);
+  // Menu links and skip buttons: a sheet of colour rises, the page jumps underneath, the sheet leaves.
+  // This way nobody has to watch every section fly past.
+  const go = useCallback((id) => {
+    const target = document.getElementById(id), sheet = wipe.current;
+    if (!target || busy.current) return;
+    const jump = () => {
+      const y = target.getBoundingClientRect().top + window.scrollY + 1;
+      if (lenis.current) lenis.current.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
+      ScrollTrigger.update();
+    };
+    if (calm) { jump(); return; }
+    busy.current = true;
+    gsap.timeline({ onComplete: () => { busy.current = false; } })
+      .fromTo(sheet, { clipPath: 'inset(100% 0 0 0)', visibility: 'visible' }, { clipPath: 'inset(0% 0 0 0)', duration: 0.42, ease: 'power3.inOut' })
+      .add(jump)
+      .to(sheet, { clipPath: 'inset(0 0 100% 0)', duration: 0.5, ease: 'power3.inOut' }, '+=0.12')
+      .set(sheet, { visibility: 'hidden' });
+  }, []);
   const shop = useMemo(() => ({
     tray, scrollTo,
-    go: (id) => scrollTo(`#${id}`),
+    go,
     toggle: (id) => setTray((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id])),
     open: (item, el) => { const r = el.getBoundingClientRect(); opener.current = el.closest('button'); setView({ item, from: { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width } }); },
-  }), [tray, scrollTo]);
+  }), [tray, scrollTo, go]);
 
   return (
     <Shop.Provider value={shop}>
@@ -61,6 +80,8 @@ export default function App() {
         <Hero /><Finishes /><Wheel /><Tunnel /><BarDrop /><Susan /><Words /><Story /><Clients /><Quote />
       </main>
       <Footer />
+      {!view && <Skip />}
+      <div className="wipe" ref={wipe} aria-hidden="true" />
       {view && <Detail {...view} onSwap={(item) => setView({ ...view, item })} onClose={() => { setView(null); setTimeout(() => opener.current?.focus({ preventScroll: true }), 50); }} />}
       <Cursor />
     </Shop.Provider>

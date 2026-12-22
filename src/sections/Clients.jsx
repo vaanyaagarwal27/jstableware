@@ -25,7 +25,7 @@ export default function Clients() {
     return () => { cancelAnimationFrame(raf); io.disconnect(); };
   }, []);
   return (
-    <section className="clients" ref={ref}>
+    <section className="clients" id="clients" ref={ref}>
       <TextReveal as="h2" text="Hotels that set their tables with us" />
       <ul className="sr">{rows.flat().map((c) => <li key={c}>{c}</li>)}</ul>
       <div aria-hidden="true">{rows.map((r, i) => (
